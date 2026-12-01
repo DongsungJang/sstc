@@ -49,6 +49,7 @@ src=must(src,'letterSpacing:"0.04em"}}>SSTC</h1>','fontFamily:JP_FONT,fontWeight
 src=must(src,'SSTC를','SSTC을');
 src=must(src,'<BallMark size={22}/>SSTC</span>','<img src={window.TENDONG_CHAR} alt="" style={{width:30,height:30,objectFit:"contain"}}/><span style={{fontFamily:JP_FONT,fontWeight:400,fontSize:19,letterSpacing:"0.06em"}}>TENDONG</span></span>');
 src=must(src,'PRODID:-//SSTC//KO','PRODID:-//TENDONG//KO');
+src=must(src,'color:"#D6DEF7",textAlign:"center"}}>데모: 빈칸으로 로그인</p>','color:"#8A93B2",textAlign:"center"}}>아무것도 입력하지 않고 로그인을 눌러도 들어가져요</p>');
 src=must(src,'<img src="icons/icon-192.png"','<img src={window.TENDONG_ICON}');   // 앱처럼 쓰기 팝업 아이콘
 // 화면에 보이는 글자 속 SSTC (localStorage 키 sstc-* 같은 소문자는 그대로)
 src=src.replace(/SSTC_app_assets/g,'@@ASSETS@@').replace(/SSTC/g,'TENDONG').replace(/@@ASSETS@@/g,'SSTC_app_assets');
@@ -146,3 +147,11 @@ ${out}
 `;
 fs.writeFileSync(path.join(TD,'index.html'),html);
 console.log('built tendong/index.html',fs.statSync(path.join(TD,'index.html')).size);
+
+// ── 6) claude.ai 아티팩트용: 문서 껍데기(<html>·<head>·<body>) 없이 내용만, history 주소 바꾸기가 막혀도 안 멈추게 ──
+const art=html.replace(/^<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport"[^>]*>\n/,'')
+  .replace('</head>\n<body>\n',`<script>(function(){['pushState','replaceState'].forEach(function(k){var o=history[k].bind(history);history[k]=function(s,t,u){try{return o(s,t,u)}catch(e){try{return o(s,t)}catch(e2){}}}})})();</script>\n`)
+  .replace(/<\/body>\n<\/html>\n?$/,'');
+const titleLine='<title>TENDONG Tennis Club</title>\n';
+fs.writeFileSync(path.join(TD,'artifact.html'),titleLine+art.replace(titleLine,''));
+console.log('built tendong/artifact.html',fs.statSync(path.join(TD,'artifact.html')).size);
