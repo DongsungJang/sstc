@@ -23,18 +23,23 @@ src=cut(src,'function SplashScreen({onStart}) {','export default function App()'
 `// 일본 느낌은 글꼴만 은은하게: 'Dela Gothic One'(필요한 글자만 넣음). 도장 같은 장식은 안 써요.
 const JP_FONT="'Dela Gothic One',"+FONT;
 function SplashScreen({onStart}) {
-  const cv=useRef(null), st=useRef(null);
-  useEffect(()=>{ try{ return window.mountTendongLogo&&window.mountTendongLogo(cv.current,st.current); }catch(e){} },[]);
+  const cv=useRef(null), st=useRef(null), fl=useRef(null);
+  // 공이 화면에 맞는 순간: 화면 전체를 공 색으로 덮었다가 사라져요 (로고 모션의 글로우 세기를 그대로 받아요)
+  const glow=a=>{ const el=fl.current; if(el) el.style.opacity=String(Math.max(0,Math.min(1,a*1.3))); };
+  useEffect(()=>{ try{ return window.mountTendongLogo&&window.mountTendongLogo(cv.current,st.current,glow); }catch(e){} },[]);
   return(
-    <div style={{position:"fixed",inset:0,background:"#FFFFFF",$dk:{background:"#FFFFFF"},display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10,overflow:"hidden",zIndex:100,fontFamily:FONT,padding:"24px 24px calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
-      <div ref={st} style={{width:"min(94vw,62vh,520px)",aspectRatio:"1/1",cursor:"pointer",flexShrink:1}}>
-        <canvas ref={cv} aria-label="TENDONG 로고 애니메이션" style={{width:"100%",height:"100%",display:"block"}}/>
+    <div style={{position:"fixed",inset:0,background:"#FFFFFF",$keep:true,display:"flex",flexDirection:"column",alignItems:"center",overflow:"hidden",zIndex:100,fontFamily:FONT,padding:"24px 24px calc(34px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+      <div style={{flex:1,minHeight:0,width:"100%",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10}}>
+        <div ref={st} style={{width:"min(94vw,62vh,520px)",aspectRatio:"1/1",maxWidth:"100%",cursor:"pointer",flexShrink:1}}>
+          <canvas ref={cv} aria-label="TENDONG 로고 애니메이션" style={{width:"100%",height:"100%",display:"block"}}/>
+        </div>
+        <p style={{margin:"-6px 0 0",fontFamily:JP_FONT,fontSize:15,color:"#212946",$keep:true,letterSpacing:"0.12em"}}>TENNIS CLUB</p>
+        <div aria-hidden="true" style={{display:"flex",gap:10,marginTop:16}}>
+          {["","b","c"].map(k=><div key={k} className={"sp-dot "+k} style={{width:10,height:10,borderRadius:"50%",background:"#EDED63",boxShadow:"inset 0 0 0 1.5px #3F1C11",$keep:true}}/>)}
+        </div>
       </div>
-      <div style={{display:"flex",alignItems:"center",gap:10,marginTop:-4}}><p style={{margin:0,fontFamily:JP_FONT,fontSize:15,color:"#212946",$dk:{color:"#212946"},letterSpacing:"0.12em"}}>TENNIS CLUB</p></div>
-      <div aria-hidden="true" style={{display:"flex",gap:10,margin:"18px 0 4px"}}>
-        {["","b","c"].map(k=><div key={k} className={"sp-dot "+k} style={{width:10,height:10,borderRadius:"50%",background:"#EDED63",boxShadow:"inset 0 0 0 1.5px #3F1C11",$keep:true}}/>)}
-      </div>
-      <button className="sp-cta" type="button" onClick={onStart} lang="ko" style={{width:"100%",maxWidth:340,height:58,border:0,borderRadius:18,background:"#212946",color:"#FFFFFF",fontFamily:FONT,fontSize:19,fontWeight:800,cursor:"pointer",$keep:true}}>시작하기</button>
+      <button className="sp-cta" type="button" onClick={onStart} lang="ko" style={{width:"100%",maxWidth:340,height:58,flexShrink:0,border:0,borderRadius:18,background:"#212946",color:"#FFFFFF",fontFamily:FONT,fontSize:19,fontWeight:800,cursor:"pointer",$keep:true}}>시작하기</button>
+      <div ref={fl} aria-hidden="true" style={{position:"absolute",inset:0,background:"radial-gradient(circle at 50% 46%, #F3F78A 0%, #EDED63 55%, #DCE650 100%)",opacity:0,pointerEvents:"none",zIndex:5,$keep:true}}/>
     </div>
   );
 }
@@ -49,6 +54,9 @@ src=must(src,'letterSpacing:"0.04em"}}>SSTC</h1>','fontFamily:JP_FONT,fontWeight
 src=must(src,'SSTC를','SSTC을');
 src=must(src,'<BallMark size={22}/>SSTC</span>','<img src={window.TENDONG_CHAR} alt="" style={{width:30,height:30,objectFit:"contain"}}/><span style={{fontFamily:JP_FONT,fontWeight:400,fontSize:19,letterSpacing:"0.06em"}}>TENDONG</span></span>');
 src=must(src,'PRODID:-//SSTC//KO','PRODID:-//TENDONG//KO');
+// 화면 모드 기본값은 라이트 (폰이 다크여도). 다크·자동은 내 정보에서 고를 때만
+src=must(src,'return v==="light"||v==="dark"?v:"auto"; });','return v==="auto"||v==="dark"?v:"light"; });');
+src=must(src,'lsSet(THEME_LS,v==="auto"?null:v);','lsSet(THEME_LS,v==="light"?null:v);');
 src=must(src,'color:"#D6DEF7",textAlign:"center"}}>데모: 빈칸으로 로그인</p>','color:"#8A93B2",textAlign:"center"}}>아무것도 입력하지 않고 로그인을 눌러도 들어가져요</p>');
 src=must(src,'<img src="icons/icon-192.png"','<img src={window.TENDONG_ICON}');   // 앱처럼 쓰기 팝업 아이콘
 // 화면에 보이는 글자 속 SSTC (localStorage 키 sstc-* 같은 소문자는 그대로)
@@ -106,10 +114,12 @@ anim=must(anim,"const canvas=document.getElementById('c')","const canvas=__cv");
 anim=must(anim,"window.addEventListener('resize',()=>{fit();render(curT);});","const __onR=()=>{fit();render(curT);}; window.addEventListener('resize',__onR);");
 anim=must(anim,"document.getElementById('stage').addEventListener","__st.addEventListener");
 anim=must(anim,"window.__setTime=","__api.setTime=");
+anim=must(anim,"curT=t;\n","curT=t; __glow(0);\n");
+anim=must(anim,"const ga=smooth((q-0.42)/0.5)*(1-smooth((t-TF)/D_GLOW));","const ga=smooth((q-0.42)/0.5)*(1-smooth((t-TF)/D_GLOW)); __glow(ga);");
 const LAYERS_END=anim.indexOf('\n',anim.indexOf('const LAYERS'));
 const layersDecl=anim.slice(0,LAYERS_END+1); anim=anim.slice(LAYERS_END+1);   // 큰 그림 데이터는 한 번만
 const logoJs=`${layersDecl}
-window.mountTendongLogo=function(__cv,__st){ if(!__cv||!__st) return; const __api={};
+window.mountTendongLogo=function(__cv,__st,__glowCb){ const __glow=a=>{ try{ __glowCb&&__glowCb(a); }catch(e){} }; if(!__cv||!__st) return; const __api={};
 ${anim}
 return ()=>{ frozen=true; cancelAnimationFrame(raf); window.removeEventListener('resize',__onR); };
 };`;
