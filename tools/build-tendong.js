@@ -13,14 +13,19 @@ const cut=(s,from,to,rep)=>{ const i=s.indexOf(from), j=s.indexOf(to,i); if(i<0|
 // ── 1) 마스코트: 테니스공 캐릭터 대신 텐동이 그릇 그림 ──
 src=cut(src,'function MascotSvg({size}) {','// ── 스플래시 화면',
 `function MascotSvg({size}) {
-  return <img src={window.TENDONG_CHAR} alt="텐동이" draggable={false} style={{width:size,height:size,objectFit:"contain",display:"block",flexShrink:0}}/>;
+  return <img src={window.TENDONG_CHAR} alt="TENDONG" draggable={false} style={{width:size,height:size,objectFit:"contain",display:"block",flexShrink:0}}/>;
 }
 
 `);
 
 // ── 2) 시작 화면: 로고 모션 + 시작하기 ──
 src=cut(src,'function SplashScreen({onStart}) {','export default function App()',
-`function SplashScreen({onStart}) {
+`// 일본 덮밥집 느낌: 'Dela Gothic One'(일본 글꼴, 필요한 글자만 넣음) + 주홍 도장 天丼
+const JP_FONT="'Dela Gothic One',"+FONT;
+function HankoStamp({size=28}) {
+  return <span aria-hidden="true" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:size,height:size,borderRadius:size*0.2,background:"#D9432B",color:"#FFF8EC",fontFamily:JP_FONT,fontSize:size*0.36,lineHeight:1,writingMode:"vertical-rl",letterSpacing:"0.02em",transform:"rotate(-4deg)",boxShadow:"inset 0 0 0 "+Math.max(1.5,size*0.06)+"px rgba(255,248,236,0.55)",flexShrink:0,$keep:true}}>天丼</span>;
+}
+function SplashScreen({onStart}) {
   const cv=useRef(null), st=useRef(null);
   useEffect(()=>{ try{ return window.mountTendongLogo&&window.mountTendongLogo(cv.current,st.current); }catch(e){} },[]);
   return(
@@ -28,7 +33,7 @@ src=cut(src,'function SplashScreen({onStart}) {','export default function App()'
       <div ref={st} style={{width:"min(94vw,62vh,520px)",aspectRatio:"1/1",cursor:"pointer",flexShrink:1}}>
         <canvas ref={cv} aria-label="TENDONG 로고 애니메이션" style={{width:"100%",height:"100%",display:"block"}}/>
       </div>
-      <p style={{margin:"-6px 0 0",fontSize:15,fontWeight:800,color:"#212946",$dk:{color:"#212946"},letterSpacing:"0.02em"}}>텐동이 테니스 모임</p>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginTop:-4}}><HankoStamp size={34}/><p style={{margin:0,fontFamily:JP_FONT,fontSize:15,color:"#212946",$dk:{color:"#212946"},letterSpacing:"0.12em"}}>TENNIS CLUB</p></div>
       <div aria-hidden="true" style={{display:"flex",gap:10,margin:"18px 0 4px"}}>
         {["","b","c"].map(k=><div key={k} className={"sp-dot "+k} style={{width:10,height:10,borderRadius:"50%",background:"#EDED63",boxShadow:"inset 0 0 0 1.5px #3F1C11",$keep:true}}/>)}
       </div>
@@ -39,15 +44,17 @@ src=cut(src,'function SplashScreen({onStart}) {','export default function App()'
 
 `);
 
-// ── 3) 이름: SSTC → 텐동이 ──
+// ── 3) 이름: SSTC → TENDONG (일본 덮밥집 간판 느낌 글꼴) ──
 src=must(src,'const JOIN_CODE = "SSTC2027";','const JOIN_CODE = "TENDONG";');
-src=must(src,'{wink?"Sorry, not sorry":"Serve & Smash Tennis Club"}','{wink?"바삭하게 치고, 든든하게 먹자":"TENDONG Tennis Club"}');
-src=must(src,'title="Sorry, not sorry"','title="텐동이"');
-src=must(src,'<BallMark size={22}/>SSTC</span>','<img src={window.TENDONG_CHAR} alt="" style={{width:30,height:30,objectFit:"contain"}}/>텐동이</span>');
+src=must(src,'{wink?"Sorry, not sorry":"Serve & Smash Tennis Club"}','{wink?"바삭하게 치고, 든든하게 먹자":"天丼 · TENNIS CLUB"}');
+src=must(src,'title="Sorry, not sorry"','title="TENDONG"');
+src=must(src,'letterSpacing:"0.04em"}}>SSTC</h1>','fontFamily:JP_FONT,fontWeight:400,letterSpacing:"0.06em",display:"flex",alignItems:"center",justifyContent:"center",gap:10}}>TENDONG<HankoStamp size={screen==="login"?36:28}/></h1>');
+src=must(src,'SSTC를','SSTC을');
+src=must(src,'<BallMark size={22}/>SSTC</span>','<img src={window.TENDONG_CHAR} alt="" style={{width:30,height:30,objectFit:"contain"}}/><span style={{fontFamily:JP_FONT,fontWeight:400,fontSize:19,letterSpacing:"0.06em"}}>TENDONG</span><HankoStamp size={22}/></span>');
 src=must(src,'PRODID:-//SSTC//KO','PRODID:-//TENDONG//KO');
 src=must(src,'<img src="icons/icon-192.png"','<img src={window.TENDONG_ICON}');   // 앱처럼 쓰기 팝업 아이콘
 // 화면에 보이는 글자 속 SSTC (localStorage 키 sstc-* 같은 소문자는 그대로)
-src=src.replace(/SSTC_app_assets/g,'@@ASSETS@@').replace(/SSTC/g,'텐동이').replace(/@@ASSETS@@/g,'SSTC_app_assets');
+src=src.replace(/SSTC_app_assets/g,'@@ASSETS@@').replace(/SSTC/g,'TENDONG').replace(/@@ASSETS@@/g,'SSTC_app_assets');
 // 로그인 화면 원 안: 흰 원 대신 크림 원 (그릇 그림이 잘 보이게)
 src=must(src,'background:"rgba(255,255,255,0.12)",cursor:"pointer",userSelect:"none"}} onClick={()=>setWink(w=>!w)}>',
              'background:"#FDF8EE",$keep:true,cursor:"pointer",userSelect:"none"}} onClick={()=>setWink(w=>!w)}>');
@@ -117,9 +124,10 @@ const html=`<!DOCTYPE html>
 <meta name="color-scheme" content="only light">
 <link rel="icon" type="image/png" sizes="32x32" href="${b64('icon-32.png')}">
 <link rel="apple-touch-icon" sizes="180x180" href="${b64('icon-180.png')}">
-<meta name="apple-mobile-web-app-title" content="텐동이">
-<title>텐동이 · TENDONG Tennis Club</title>
-<style>body{margin:0;background:#FBF6EC;color:#212946}
+<meta name="apple-mobile-web-app-title" content="TENDONG">
+<title>TENDONG 天丼 Tennis Club</title>
+<style>@font-face{font-family:'Dela Gothic One';src:url(data:font/woff2;base64,${fs.readFileSync(path.join(TD,'dela-gothic-sub.woff2')).toString('base64')}) format('woff2');font-display:block}
+body{margin:0;background:#FBF6EC;color:#212946}
 ${splashCss}</style>
 </head>
 <body>
