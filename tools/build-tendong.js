@@ -54,9 +54,12 @@ src=must(src,'<img src="icons/icon-192.png"','<img src={window.TENDONG_ICON}'); 
 src=src.replace(/SSTC_app_assets/g,'@@ASSETS@@').replace(/SSTC/g,'TENDONG').replace(/@@ASSETS@@/g,'SSTC_app_assets');
 // 로그인 화면 원 안: 흰 원 대신 크림 원 (그릇 그림이 잘 보이게)
 src=must(src,'background:"rgba(255,255,255,0.12)",cursor:"pointer",userSelect:"none"}} onClick={()=>setWink(w=>!w)}>',
-             'background:"#FDF8EE",$keep:true,cursor:"pointer",userSelect:"none"}} onClick={()=>setWink(w=>!w)}>');
+             'background:"transparent",cursor:"pointer",userSelect:"none"}} onClick={()=>setWink(w=>!w)}>');
+// 로그인 화면: 동그라미 없이 캐릭터만 가운데 크게
+src=must(src,'width:screen==="login"?120:76,height:screen==="login"?120:76,margin:"0 auto 18px",borderRadius:"50%",border:"2px solid rgba(255,255,255,0.85)",',
+             'width:screen==="login"?250:150,height:screen==="login"?183:110,margin:"0 auto 14px",');
 src=must(src,'<div className="sp-hop"><div className="sp-bounce"><MascotSvg size={screen==="login"?80:54}/></div></div>',
-             '<div className="sp-hop"><MascotSvg size={screen==="login"?96:62}/></div>');
+             '<div className="sp-hop"><img src={window.TENDONG_CHAR_L} alt="TENDONG" draggable={false} style={{width:screen==="login"?250:150,height:"auto",display:"block"}}/></div>');
 
 // ── 4) 색: SSTC 파랑 → 텐동이 로고 색 ──
 // 대소문자 상관없이 바꾸고, 원래 표기(대/소문자)를 따라가요. 다크 모드 표(DK_P)의 키도 같이 바뀌어요.
@@ -129,7 +132,7 @@ ${splashCss}</style>
 </head>
 <body>
 <div id="root"></div>
-<script>window.TENDONG_CHAR=${JSON.stringify(b64('char-180.png'))};window.TENDONG_ICON=${JSON.stringify(b64('icon-192.png'))};</script>
+<script>window.TENDONG_CHAR=${JSON.stringify(b64('char-180.png'))};window.TENDONG_ICON=${JSON.stringify(b64('icon-192.png'))};window.TENDONG_CHAR_L=${JSON.stringify(b64('char-480.png'))};</script>
 <script>
 ${logoJs}
 </script>
