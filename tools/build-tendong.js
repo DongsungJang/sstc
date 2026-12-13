@@ -118,7 +118,16 @@ anim=must(anim,"curT=t;\n","curT=t; __glow(0);\n");
 anim=must(anim,"const ga=smooth((q-0.42)/0.5)*(1-smooth((t-TF)/D_GLOW));","const ga=smooth((q-0.42)/0.5)*(1-smooth((t-TF)/D_GLOW)); __glow(ga);");
 const LAYERS_END=anim.indexOf('\n',anim.indexOf('const LAYERS'));
 const layersDecl=anim.slice(0,LAYERS_END+1); anim=anim.slice(LAYERS_END+1);   // 큰 그림 데이터는 한 번만
-const logoJs=`${layersDecl}
+// 눈: 그릇 그림에서 >< 눈을 지운 그림(char-noeyes.png)으로 바꾸고, 그 위에 '쏘리 낫쏘리' 눈을 그려요 (tendong/eyes.js).
+// 공을 치기 전(T_HIT 전)은 쏘리 눈, 친 뒤는 낫쏘리 눈.
+let layersFixed=(()=>{ const i=layersDecl.indexOf('{'), j=layersDecl.lastIndexOf('}'); const L=JSON.parse(layersDecl.slice(i,j+1));
+  L.char.src='data:image/png;base64,'+fs.readFileSync(path.join(TD,'char-noeyes.png')).toString('base64');
+  return layersDecl.slice(0,i)+JSON.stringify(L)+layersDecl.slice(j+1); })();
+anim=must(anim,"sprite('char',{ox:BOWL_OX,oy:BOWL_OY,dy,rot,sx,sy,alpha:a});",
+ "sprite('char',{ox:BOWL_OX,oy:BOWL_OY,dy,rot,sx,sy,alpha:a}); charEyes({ox:BOWL_OX,oy:BOWL_OY,dy,rot,sx,sy,alpha:a},t<T_HIT?0:1);");
+anim=must(anim,"function steam(","function charEyes(o,mode){ const L=LAYERS.char, ox=o.ox, oy=o.oy;\n  ctx.save(); ctx.globalAlpha=o.alpha; ctx.translate(ox+(o.dx||0),oy+(o.dy||0)); if(o.rot) ctx.rotate(o.rot); ctx.scale(o.sx,o.sy); ctx.translate(-ox,-oy); ctx.translate(L.x,L.y);\n  tendongEyes(ctx,mode); ctx.restore(); }\nfunction steam(");
+const logoJs=`${layersFixed}
+${fs.readFileSync(path.join(TD,'eyes.js'),'utf8')}
 window.mountTendongLogo=function(__cv,__st,__glowCb){ const __glow=a=>{ try{ __glowCb&&__glowCb(a); }catch(e){} }; if(!__cv||!__st) return; const __api={};
 ${anim}
 return ()=>{ frozen=true; cancelAnimationFrame(raf); window.removeEventListener('resize',__onR); };
