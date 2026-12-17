@@ -26,5 +26,5 @@ jobs:
           body=$(sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' "$RUNNER_TEMP/out.md")
           echo "::notice title=usage::$body"
           node tools/usage-stats.js --live --ads > "$RUNNER_TEMP/ads.json"
-          echo "::notice title=ads::$(cat "$RUNNER_TEMP/ads.json")"
+          echo "::notice title=ads64::$(base64 -w0 "$RUNNER_TEMP/ads.json")"
           rm -f "$RUNNER_TEMP/sa.json"
