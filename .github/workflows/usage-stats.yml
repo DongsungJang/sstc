@@ -1,0 +1,28 @@
+# 기능별 사용량 세기 (파이어베이스를 읽기만 해요). 이름·UID·내용 없이 숫자만 결과에 남겨요.
+name: 기능 사용량 세기
+on:
+  push:
+    branches: [claude/project-thread-86ymfw]
+    paths: ["tools/usage-stats.js", ".github/workflows/usage-stats.yml"]
+  workflow_dispatch:
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: functions
+      - name: 세기
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node tools/usage-stats.js --live > "$RUNNER_TEMP/out.md"
+          rm -f "$RUNNER_TEMP/sa.json"
+          cat "$RUNNER_TEMP/out.md" >> "$GITHUB_STEP_SUMMARY"
+          body=$(sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' "$RUNNER_TEMP/out.md")
+          echo "::notice title=usage::$body"
