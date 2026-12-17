@@ -22,7 +22,9 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           node tools/usage-stats.js --live > "$RUNNER_TEMP/out.md"
-          rm -f "$RUNNER_TEMP/sa.json"
           cat "$RUNNER_TEMP/out.md" >> "$GITHUB_STEP_SUMMARY"
           body=$(sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' "$RUNNER_TEMP/out.md")
           echo "::notice title=usage::$body"
+          node tools/usage-stats.js --live --ads > "$RUNNER_TEMP/ads.json"
+          echo "::notice title=ads::$(cat "$RUNNER_TEMP/ads.json")"
+          rm -f "$RUNNER_TEMP/sa.json"

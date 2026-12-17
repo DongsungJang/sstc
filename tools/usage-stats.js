@@ -138,4 +138,22 @@ function main(c) {
   rows.forEach(r => console.log("| " + r.join(" | ") + " |"));
 }
 
-load().then(main).catch(e => { console.error("실패:", e.message); process.exit(1); });
+// 홈 배너 대시보드용: 배너별·날짜별 노출/클릭 수 (사람 수, 이름 없음)
+function ads(c) {
+  const ads = c.ads || {}, st = c.adStats || {}, meets = c.meetings || {};
+  const out = [];
+  for (const id of new Set([...keys(ads), ...keys(st)])) {
+    const a = ads[id] && typeof ads[id] === "object" ? ads[id] : {};
+    if (id === "interval" || id === "on") continue;
+    const mi = a.meetingId && meets["m" + a.meetingId] && meets["m" + a.meetingId].info;
+    const days = {};
+    for (const [d, x] of Object.entries(st[id] || {})) days[d] = [keys(x && x.views).length, keys(x && x.clicks).length];
+    const viewers = new Set(), clickers = new Set();
+    for (const x of vals(st[id])) { keys(x && x.views).forEach(u => viewers.add(u)); keys(x && x.clicks).forEach(u => clickers.add(u)); }
+    out.push({ id, title: a.title || a.top || a.logo || (mi ? `${mi.date} ${mi.place || ""}` : ""), sub: a.sub || "", tag: a.tag || (a.meetingId ? "모집" : ""), meeting: !!a.meetingId,
+      enabled: a.enabled !== false && !!ads[id], deleted: !ads[id], start: a.start || "", end: a.end || "", createdAt: a.createdAt || 0, hasUrl: !!a.url, viewers: viewers.size, clickers: clickers.size, days });
+  }
+  console.log(JSON.stringify({ at: NOW, members: keys(c.members || {}).length, ads: out }));
+}
+
+load().then(c => (process.argv.includes("--ads") ? ads(c) : main(c))).catch(e => { console.error("실패:", e.message); process.exit(1); });
